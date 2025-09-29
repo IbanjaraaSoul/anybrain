@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnyBrain VS Code</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-brain"></i> AnyBrain</h1>
+                <p>AI-Powered VS Code</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-view="editor">
+                    <i class="fas fa-code"></i>
+                    <span>Editor</span>
+                </div>
+                <div class="nav-item" data-view="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>AI Chat</span>
+                </div>
+                <div class="nav-item" data-view="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+                <div class="nav-item" data-view="files">
+                    <i class="fas fa-folder"></i>
+                    <span>Files</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="ai-status">
+                    <div class="status-indicator" id="ai-status"></div>
+                    <span id="ai-provider">No AI Provider</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Editor View -->
+            <div class="view active" id="editor-view">
+                <div class="editor-header">
+                    <div class="file-tabs">
+                        <div class="file-tab active">
+                            <i class="fas fa-file-code"></i>
+                            <span>untitled.js</span>
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" id="run-code">
+                            <i class="fas fa-play"></i> Run
+                        </button>
+                        <button class="btn btn-secondary" id="ai-complete">
+                            <i class="fas fa-magic"></i> AI Complete
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-container">
+                    <div id="monaco-editor"></div>
+                </div>
+                <div class="editor-footer">
+                    <div class="status-bar">
+                        <span class="status-item">Ln 1, Col 1</span>
+                        <span class="status-item">JavaScript</span>
+                        <span class="status-item">UTF-8</span>
+                        <span class="status-item" id="ai-suggestions">AI Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat View -->
+            <div class="view" id="chat-view">
+                <div class="chat-header">
+                    <h2>AI Chat</h2>
+                    <div class="chat-provider-selector">
+                        <select id="chat-provider">
+                            <option value="openai">OpenAI (GPT-4)</option>
+                            <option value="grok">Grok</option>
+                            <option value="gemini">Gemini</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message ai-message">
+                            <div class="message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p>Hello! I'm your AI coding assistant. How can I help you today?</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <div class="chat-input">
+                            <textarea id="chat-input" placeholder="Ask me anything about your code..."></textarea>
+                            <button id="send-message" class="send-btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="btn btn-sm" id="clear-chat">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                            <button class="btn btn-sm" id="export-chat">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="view" id="settings-view">
+                <div class="settings-header">
+                    <h2>Settings</h2>
+                </div>
+                <div class="settings-container">
+                    <div class="settings-section">
+                        <h3>AI Providers</h3>
+                        <div class="provider-settings">
+                            <!-- OpenAI Settings -->
+                            <div class="provider-card">
+                                <div class="provider-header">
+                                    <div class="provider-info">
+                                        <h4><i class="fab fa-openai"></i> OpenAI</h4>
+                                        <p>ChatGPT and GPT-4 models</p>
+                                    </div>
+                                    <div class="provider-status">
+                                        <div class="status-indicator" id="openai-status"></div>
+                                        <span id="openai-status-text">Not configured</span>
+                                    </div>
+                                </div>
+                                <div class="provider-config">
+                                    <div class="input-group">
+                                        <label for="openai-key">API Key</label>
+                                        <input type="password" id="openai-key" placeholder="sk-...">
+                                        <button class="btn btn-sm" id="test-openai">Test</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grok Settings -->
+                            <div class="provider-card">
+                                <div class="provider-header">
+                                    <div class="provider-info">
+                                        <h4><i class="fas fa-brain"></i> Grok</h4>
+                                        <p>xAI Grok model</p>
+                                    </div>
+                                    <div class="provider-status">
+                                        <div class="status-indicator" id="grok-status"></div>
+                                        <span id="grok-status-text">Not configured</span>
+                                    </div>
+                                </div>
+                                <div class="provider-config">
+                                    <div class="input-group">
+                                        <label for="grok-key">API Key</label>
+                                        <input type="password" id="grok-key" placeholder="xai-...">
+                                        <button class="btn btn-sm" id="test-grok">Test</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Gemini Settings -->
+                            <div class="provider-card">
+                                <div class="provider-header">
+                                    <div class="provider-info">
+                                        <h4><i class="fab fa-google"></i> Gemini</h4>
+                                        <p>Google Gemini models</p>
+                                    </div>
+                                    <div class="provider-status">
+                                        <div class="status-indicator" id="gemini-status"></div>
+                                        <span id="gemini-status-text">Not configured</span>
+                                    </div>
+                                </div>
+                                <div class="provider-config">
+                                    <div class="input-group">
+                                        <label for="gemini-key">API Key</label>
+                                        <input type="password" id="gemini-key" placeholder="AI...">
+                                        <button class="btn btn-sm" id="test-gemini">Test</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>VS Code Integration</h3>
+                        <div class="vscode-settings">
+                            <div class="setting-item">
+                                <label>VS Code Installation</label>
+                                <div class="setting-value">
+                                    <span id="vscode-status">Checking...</span>
+                                    <button class="btn btn-sm" id="check-vscode">Check</button>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>Default Language</label>
+                                <select id="default-language">
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="typescript">TypeScript</option>
+                                    <option value="python">Python</option>
+                                    <option value="java">Java</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="csharp">C#</option>
+                                    <option value="go">Go</option>
+                                    <option value="rust">Rust</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Editor Settings</h3>
+                        <div class="editor-settings">
+                            <div class="setting-item">
+                                <label>Font Size</label>
+                                <input type="range" id="font-size" min="10" max="24" value="14">
+                                <span id="font-size-value">14px</span>
+                            </div>
+                            <div class="setting-item">
+                                <label>Theme</label>
+                                <select id="editor-theme">
+                                    <option value="vs-dark">Dark</option>
+                                    <option value="vs-light">Light</option>
+                                    <option value="hc-black">High Contrast Dark</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label>Tab Size</label>
+                                <input type="number" id="tab-size" min="2" max="8" value="2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files View -->
+            <div class="view" id="files-view">
+                <div class="files-header">
+                    <h2>File Explorer</h2>
+                    <div class="files-actions">
+                        <button class="btn btn-primary" id="open-folder">
+                            <i class="fas fa-folder-open"></i> Open Folder
+                        </button>
+                        <button class="btn btn-secondary" id="new-file">
+                            <i class="fas fa-file-plus"></i> New File
+                        </button>
+                    </div>
+                </div>
+                <div class="files-container">
+                    <div class="files-tree" id="files-tree">
+                        <div class="file-item">
+                            <i class="fas fa-folder"></i>
+                            <span>No folder opened</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
